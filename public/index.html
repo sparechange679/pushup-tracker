@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>30-day push-ups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#E8EDF1;--ink:#0F1B2D;--muted:#5B6878;--accent:#2457F5;--done:#0E9F6E;--warn:#B96A00;--line:#C9D3DC;--panel:#0F1B2D}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.5 Barlow,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:28px 18px 64px}
+h1,h2,.num{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;letter-spacing:.01em;margin:0}
+h1{font-size:2.4rem;line-height:1}
+h2{font-size:1.4rem;margin-bottom:10px}
+.sub{color:var(--muted);margin:6px 0 0}
+section{margin-top:34px}
+.grid{display:grid;grid-template-columns:repeat(15,1fr);gap:6px;margin-top:14px}
+.cell{aspect-ratio:1;border-radius:6px;border:1.5px solid var(--line);display:grid;place-items:center;font:600 .8rem Barlow;color:var(--muted)}
+.cell.done{background:var(--done);border-color:var(--done);color:#fff}
+.cell.now{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.notice{margin-top:14px;padding:10px 14px;border-left:4px solid var(--warn);background:#FFF4E0;border-radius:0 8px 8px 0}
+.tabs{display:flex;gap:10px;margin-bottom:12px}
+.tab{flex:1;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:transparent;font:600 1rem Barlow;color:var(--ink);cursor:pointer;text-align:left}
+.tab b{display:block;font:700 1.5rem "Barlow Condensed"}
+.tab[aria-pressed=true]{border-color:var(--accent);background:#fff}
+.tab.done{border-color:var(--done)}
+.stage{display:grid;grid-template-columns:1fr;gap:0;background:var(--panel);border-radius:20px;overflow:hidden;color:#fff}
+@media(min-width:800px){.stage{grid-template-columns:1.25fr 1fr}}
+.view{position:relative;background:#050B14;aspect-ratio:4/3}
+.view video,.view canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.view .hint{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#9FB0C3}
+.side{padding:22px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.count{font:700 clamp(6rem,20vw,10rem)/.85 "Barlow Condensed",Impact,sans-serif}
+.count small{font-size:.28em;color:#9FB0C3;margin-left:6px}
+.status{min-height:3em;color:#C7D3E0}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+button.b{padding:10px 16px;border-radius:10px;border:0;font:600 1rem Barlow;cursor:pointer;background:var(--accent);color:#fff}
+button.b.alt{background:transparent;color:inherit;border:1.5px solid currentColor}
+button.b:focus-visible,.tab:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #7FA2FF;outline-offset:2px}
+.videos{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.videos video{width:100%;aspect-ratio:16/9;background:#000;border-radius:12px}
+form.settings{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+label{display:grid;gap:4px;font-weight:600;font-size:.95rem}
+select,input{padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);font:400 1rem Barlow;background:#fff}
+.tip{color:var(--muted);font-size:.95rem;margin-top:10px;max-width:60ch}
+.line{margin:6px 0 8px;font-weight:600}
+.bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:16px}.bar i{display:block;height:100%;width:0;background:var(--done)}
+.badge{display:none;position:absolute;left:0;right:0;bottom:0;padding:6px 10px;background:rgba(5,11,20,.78);font-size:.8rem}
+.badge b{font:700 1.7rem "Barlow Condensed";margin-right:8px}
+body.workout .stage{position:fixed;right:12px;bottom:12px;width:min(46vw,280px);z-index:20;grid-template-columns:1fr;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+body.workout .side{display:none}body.workout .badge{display:block}body.workout .hint{font-size:.7rem;padding:8px}
+.vcard{display:grid;gap:8px}
+.vmeta{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.vmeta input{width:84px}
+.rank{width:100%;max-width:440px;border-collapse:collapse;margin-top:10px}.rank td{padding:7px 8px;border-bottom:1px solid var(--line)}.rank tr.me{background:#fff;font-weight:600}
+dialog{border:0;border-radius:18px;padding:26px;max-width:420px;width:92vw;color:var(--ink)}dialog::backdrop{background:rgba(15,27,45,.6)}
+.score{display:flex;gap:30px;margin:12px 0}.score .num{font-size:3.6rem;line-height:1}
+#auth{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:50;padding:18px}
+#auth .box{width:min(380px,100%);display:grid;gap:12px}
+body.in #auth{display:none}body:not(.in) main{display:none}
+.top{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin-bottom:10px;color:var(--muted);font-weight:600}
+dl.prof{display:grid;grid-template-columns:max-content 1fr;gap:6px 22px;margin:0}dl.prof dt{color:var(--muted)}dl.prof dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+@media(prefers-reduced-motion:no-preference){.count.pop{animation:pop .25s}@keyframes pop{50%{transform:scale(1.06)}}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span id="who"></span><button class="b alt" id="signout" style="color:var(--ink)">Sign out</button></div>
+  <div class="notice" id="dbErr" hidden></div>
+  <h1>30-day push-ups</h1>
+  <p class="sub" id="summary"></p>
+
+  <section aria-label="Progress">
+    <div class="grid" id="grid"></div>
+    <div class="notice" id="notice" hidden></div>
+  </section>
+
+  <section aria-label="Today’s workout">
+    <h2>Today</h2>
+    <div class="line" id="todayLine"></div><div class="bar"><i id="todayBar"></i></div>
+    <div class="tabs" id="exTabs"></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="stage">
+      <div class="view">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div class="badge"><b id="bc">0</b><span id="bs"></span></div>
+        <div class="hint" id="hint">Prop your phone or laptop to your side, about 2 m away, so your whole body is in frame (for sit-ups, lie on your back with knees bent). Then press Start camera.</div>
+      </div>
+      <div class="side">
+        <div>
+          <div class="count" id="count">0<small>/ 25</small></div>
+          <p class="status" id="status" aria-live="polite">Camera is off.</p>
+        </div>
+        <div class="row">
+          <button class="b" id="start">Start camera</button>
+          <button class="b alt" id="stop" hidden>Pause</button>
+          <button class="b alt" id="plus">Add 1 by hand</button>
+          <button class="b alt" id="reset">Reset session</button>
+        </div>
+      </div>
+    </div>
+    <p class="tip">Your count is saved as you go, so you can do a session in sets and pause the camera in between.</p>
+  </section>
+
+  <section aria-label="Workout videos">
+    <h2>Follow-along workouts</h2>
+    <p class="tip" style="margin:0 0 12px">Press play and the camera opens and counts your reps. Set how many reps the voice-over counts in each video, and you get a score when it ends.</p>
+    <div class="videos" id="videos"></div>
+    <p class="tip" id="videoTip">No videos yet. Upload your first one in the Profile section below.</p>
+  </section>
+
+  <section aria-label="Records">
+    <h2>Your records</h2>
+    <p class="line" id="challenge"></p>
+    <table class="rank" id="rank"></table>
+  </section>
+
+  <section aria-label="Profile">
+    <h2>Profile</h2>
+    <dl class="prof" id="prof"></dl>
+    <p class="tip">Account details come from your sign-in and can’t be edited here. Reminders go to your account email.</p>
+    <form class="settings" id="times" style="margin-top:14px">
+      <label>Morning reminder<input type="time" id="amTime"></label>
+      <label>Evening reminder<input type="time" id="pmTime"></label>
+      <div class="row" style="grid-column:1/-1"><button class="b" type="submit">Save reminder times</button><span id="saved" class="tip" style="margin:0;align-self:center"></span></div>
+    </form>
+    <h2 style="margin-top:28px">Upload a workout video</h2>
+    <form class="settings" id="upload">
+      <label>Title<input id="vtitle" required maxlength="60"></label>
+      <label>Exercise<select id="vex"><option value="pushup">Push-ups</option><option value="situp">Sit-ups</option></select></label>
+      <label>Reps in the video<input type="number" id="vreps" min="1" required></label>
+      <label>Video file<input type="file" id="vfile" accept="video/*" required></label>
+      <div class="row" style="grid-column:1/-1"><button class="b" type="submit">Upload video</button><span id="upMsg" class="tip" style="margin:0;align-self:center"></span></div>
+    </form>
+  </section>
+</main>
+
+<div id="auth">
+  <form class="box" id="authForm">
+    <h1>30-day push-ups</h1>
+    <p class="sub">Sign in to keep your progress, videos and records in your account.</p>
+    <button class="b alt" type="button" id="google" style="color:var(--ink)">Continue with Google</button>
+    <label>Email<input type="email" id="aEmail" required autocomplete="email"></label>
+    <label id="nameRow" hidden>Name<input id="aName" autocomplete="name"></label>
+    <label id="pwRow">Password<input type="password" id="aPass" minlength="6" autocomplete="current-password"></label>
+    <label id="codeRow" hidden>Verification code<input id="aCode" inputmode="numeric" autocomplete="one-time-code"></label>
+    <button class="b" type="submit" id="authGo">Sign in</button>
+    <button class="b alt" type="button" id="authSwap" style="color:var(--ink);border:0;justify-self:start;padding:0">No account? Create one</button>
+    <p class="tip" id="authMsg" aria-live="polite" style="margin:0"></p>
+  </form>
+</div>
+
+<dialog id="result"></dialog>
+
+<script type="module" src="/app.js"></script>
+</body>
+</html>
